@@ -1,0 +1,60 @@
+[package]
+name = "greenroom"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+description = "Run and capture Windows applications on private desktops from safe Rust"
+documentation = "https://docs.rs/greenroom"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+include = ["/src", "/tests", "/README.md", "/LICENSE-*"]
+authors = ["Chris Down <chris@chrisdown.name>"]
+categories = ["os::windows-apis"]
+keywords = ["windows", "desktop", "testing", "capture"]
+
+[package.metadata.docs.rs]
+targets = ["x86_64-pc-windows-msvc", "i686-pc-windows-msvc"]
+all-features = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", default-features = false, features = [
+    "std",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[features]
+process = ["windows/Win32_Globalization", "windows/Win32_System_SystemServices"]
+capture = [
+    "windows/Win32_Graphics_Dwm",
+    "windows/Win32_Storage_Xps",
+    "windows/Win32_UI_HiDpi",
+]
+
+[target.'cfg(windows)'.dev-dependencies]
+proptest = { version = "1.11.0", default-features = false, features = ["std"] }
+
+# Run the test executable as its own child with a custom Windows command line.
+[[test]]
+name = "process"
+harness = false
+required-features = ["process"]
+
+[lints.rust]
+missing_docs = "deny"
+missing_debug_implementations = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+# Only src/sys may call unsafe Win32 APIs.
+unsafe_code = "deny"
+
+[lints.clippy]
+missing_safety_doc = "deny"
+allow_attributes_without_reason = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+pedantic = { level = "deny", priority = -1 }

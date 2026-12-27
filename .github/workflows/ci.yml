@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        target: [x86_64-pc-windows-msvc, i686-pc-windows-msvc]
+    env:
+      CARGO_BUILD_TARGET: ${{ matrix.target }}
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets --no-default-features -- -D warnings
+      - run: cargo test --locked --no-default-features
+      - run: cargo doc --locked --no-deps --no-default-features
+      - run: cargo clippy --locked --all-targets --features process -- -D warnings
+      - run: cargo test --locked --features process
+      - run: cargo doc --locked --no-deps --features process
+      - run: cargo clippy --locked --all-targets --features capture -- -D warnings
+      - run: cargo test --locked --features capture
+      - run: cargo doc --locked --no-deps --features capture
+      - run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --all-features
+      - run: cargo doc --locked --no-deps --all-features
+
+  msrv:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          targets: x86_64-pc-windows-msvc, i686-pc-windows-msvc
+      - run: cargo check --locked --all-targets --all-features --target x86_64-pc-windows-msvc
+      - run: cargo check --locked --all-targets --all-features --target i686-pc-windows-msvc
