@@ -44,7 +44,7 @@ capture its windows, enable both of these features in `Cargo.toml`.
 
 ```toml
 [dependencies]
-greenroom = { version = "0.1", features = ["process", "capture"] }
+greenroom = { version = "0.2", features = ["process", "capture"] }
 ```
 
 With `process` you can start a program with `desktop.spawn(&command)?`.
